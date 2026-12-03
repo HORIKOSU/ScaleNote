@@ -1155,6 +1155,7 @@ function renderRateChart(records){
   } else {
     legend.style.display = 'none';
     var avgs = data.map(function(d){ return Number(d.avg.toFixed(1)); });
+    var fit2 = trendFit(avgs);
     rateChartInstance = new Chart(ctx2, {
       type: 'line',
       data: {
@@ -1168,13 +1169,23 @@ function renderRateChart(records){
           fill: true,
           pointRadius: 3,
           pointHoverRadius: 5
-        }]
+        }].concat(fit2 ? [{
+          label: '傾向線',
+          data: fit2.line,
+          borderColor: '#e0832e',
+          borderDash: [6,5],
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          fill: false,
+          tension: 0
+        }] : [])
       },
       options: {
         responsive: true, maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: function(ctx){ return ctx.parsed.y.toFixed(1) + 'kg'; } } }
+          tooltip: { callbacks: { label: function(ctx){ return (ctx.datasetIndex===1?'傾向線：':'') + ctx.parsed.y.toFixed(1) + 'kg'; } } }
         },
         scales: {
           y: { ticks: { font: { size: 10 } } },
@@ -1183,6 +1194,18 @@ function renderRateChart(records){
       }
     });
   }
+}
+
+function trendFit(arr){
+  var n = arr.length;
+  if(n < 3) return null;
+  var sx=0, sy=0, sxy=0, sxx=0;
+  for(var i=0;i<n;i++){ sx+=i; sy+=arr[i]; sxy+=i*arr[i]; sxx+=i*i; }
+  var den = n*sxx - sx*sx;
+  if(!den) return null;
+  var slope = (n*sxy - sx*sy)/den;
+  var icpt = (sy - slope*sx)/n;
+  return { slope: slope, line: arr.map(function(_,i){ return Number((icpt + slope*i).toFixed(2)); }) };
 }
 
 function renderTrendTable(records){
@@ -1304,6 +1327,21 @@ function renderAll(){
   var fullDates = chartRecords.map(function(r){ return r.date; });
   var weights = chartRecords.map(function(r){ return r.weight; });
   var ptRadius = chartRecords.length > 60 ? 0 : 3;
+  var fit = trendFit(weights);
+  var trendEl = document.getElementById('trendSlopeNote');
+  if(!trendEl){
+    trendEl = document.createElement('div');
+    trendEl.id = 'trendSlopeNote';
+    trendEl.style.cssText = 'font-size:13px;margin-top:6px;color:var(--text-secondary);';
+    periodChangeEl.parentNode.insertBefore(trendEl, periodChangeEl.nextSibling);
+  }
+  if(fit){
+    var perWeek = useWeekly ? fit.slope : fit.slope*7;
+    if(Math.abs(perWeek) < 0.005) perWeek = 0;
+    var tc = perWeek < -0.02 ? 'var(--series-3)' : (perWeek > 0.02 ? 'var(--series-2)' : 'var(--text-secondary)');
+    trendEl.style.display = 'block';
+    trendEl.innerHTML = '傾向線：<span style="color:' + tc + ';font-weight:700;">週あたり ' + (perWeek>0?'+':'') + perWeek.toFixed(2) + 'kg</span>　(点線)';
+  } else { trendEl.style.display = 'none'; }
   if(chartInstance) chartInstance.destroy();
   chartInstance = new Chart(ctx, {
     type: 'line',
@@ -1319,7 +1357,18 @@ function renderAll(){
         pointRadius: ptRadius,
         pointHoverRadius: 5,
         pointHitRadius: 12
-      }]
+      }].concat(fit ? [{
+        label: '傾向線',
+        data: fit.line,
+        borderColor: '#e0832e',
+        borderDash: [6,5],
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        pointHitRadius: 0,
+        fill: false,
+        tension: 0
+      }] : [])
     },
     options: {
       responsive: true, maintainAspectRatio: false,
@@ -1330,6 +1379,7 @@ function renderAll(){
           callbacks: {
             title: function(items){ return items.length ? fullDates[items[0].dataIndex] : ''; },
             label: function(ctx){
+              if(ctx.datasetIndex === 1) return '傾向線：' + ctx.parsed.y.toFixed(1) + 'kg';
               var idx = ctx.dataIndex;
               var diffText = '';
               if(idx > 0){
