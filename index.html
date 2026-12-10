@@ -275,7 +275,7 @@
     <div class="stat-row">
       <div class="stat-tile"><div class="label">最新体重</div><div class="value" id="statLatest">-</div><div class="stat-sub" id="statLatestDate"></div><div class="stat-sub" id="statLatestBmi"></div></div>
       <div class="stat-tile"><div class="label">7日平均</div><div class="value" id="stat7d">-</div></div>
-      <div class="stat-tile"><div class="label">目標まで</div><div class="value" id="statGoal">-</div></div>
+      <div class="stat-tile"><div class="label">目標まで</div><div class="value" id="statGoal">-</div><div class="stat-sub" id="statGoalBmi"></div></div>
     </div>
     <div class="card motivation-card" id="motivationCard">
       <div class="motivation-banner" id="motivationBanner" style="display:none;"></div>
@@ -470,6 +470,8 @@
       <input type="number" step="0.1" id="goalWeightInput" placeholder="例：65.0">
       <label>期限</label>
       <input type="date" id="goalDeadlineInput">
+      <button id="bmiGoalBtn" type="button" style="margin-bottom:8px;">BMI 25未満になる体重を入力</button>
+      <div id="bmiGoalHint" style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;"></div>
       <button class="primary" id="saveGoalBtn">目標を保存</button>
       <div class="progress-wrap" id="progressWrap" style="display:none;">
         <div class="progress-pct" id="progressPct">-</div>
@@ -855,6 +857,12 @@ document.getElementById('addBtn').addEventListener('click', function(){
   }
 });
 
+document.getElementById('bmiGoalBtn').addEventListener('click', function(){
+  var t = bmi25Weight(), hint = document.getElementById('bmiGoalHint');
+  if(t === null){ hint.textContent = '先に設定で身長を入力してください'; return; }
+  document.getElementById('goalWeightInput').value = t.toFixed(1);
+  hint.textContent = '身長' + state.profile.height + 'cmでBMI25未満は ' + t.toFixed(1) + 'kg 以下です（BMI ' + bmiOf(t).toFixed(2) + '）。「目標を保存」で確定します。';
+});
 document.getElementById('saveGoalBtn').addEventListener('click', function(){
   var v = parseFloat(document.getElementById('goalWeightInput').value);
   state.goalWeight = isNaN(v) ? null : v;
@@ -1216,6 +1224,12 @@ function bmiLabel(b){
   return '肥満(4度)';
 }
 var chartMode = 'weight';
+function bmi25Weight(){
+  var h = state.profile && state.profile.height;
+  if(!h) return null;
+  var m = h/100;
+  return Math.floor((25*m*m - 0.001)*10)/10;
+}
 
 function trendFit(arr){
   var n = arr.length;
@@ -1273,6 +1287,13 @@ function renderAll(){
   var avg7 = last7.length ? (last7.reduce(function(s,r){return s+r.weight;},0) / last7.length) : null;
   document.getElementById('stat7d').textContent = avg7 !== null ? avg7.toFixed(1) + 'kg' : '-';
 
+  (function(){
+    var el = document.getElementById('statGoalBmi'); if(!el) return;
+    var t = bmi25Weight();
+    if(t === null || !latest){ el.textContent = ''; return; }
+    var d = latest.weight - t;
+    el.textContent = d > 0 ? 'BMI25未満まで -' + d.toFixed(1) + 'kg' : 'BMI25未満を達成';
+  })();
   var goalEl = document.getElementById('statGoal');
   var goalNote = document.getElementById('goalNote');
   if(state.goalWeight && latest){
