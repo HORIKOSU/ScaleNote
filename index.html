@@ -46,7 +46,8 @@
   section.active{display:block;}
   .card{background:var(--surface-1); border:1px solid rgba(20,30,70,0.05); border-radius:20px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(30,40,90,0.05);}
   .card h2{margin:0 0 12px; font-size:15px; font-weight:700;}
-  .stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;}
+  .stat-row{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px;}
+  @media (min-width:640px){ .stat-row{grid-template-columns:repeat(4,1fr);} }
   .stat-tile{background:var(--surface-1); border:1px solid rgba(20,30,70,0.05); box-shadow:0 2px 10px rgba(30,40,90,0.05); border-radius:18px; padding:14px 10px; text-align:center;}
   .stat-tile .label{font-size:11px; color:var(--text-secondary);}
   .stat-tile .stat-sub{font-size:10px; color:var(--text-secondary); margin-top:2px; min-height:12px;}
@@ -273,7 +274,8 @@
 
   <section id="dashboard" class="active">
     <div class="stat-row">
-      <div class="stat-tile"><div class="label">最新体重</div><div class="value" id="statLatest">-</div><div class="stat-sub" id="statLatestDate"></div><div class="stat-sub" id="statLatestBmi"></div></div>
+      <div class="stat-tile"><div class="label">最新体重</div><div class="value" id="statLatest">-</div><div class="stat-sub" id="statLatestDate"></div></div>
+      <div class="stat-tile"><div class="label">BMI</div><div class="value" id="statBmi">-</div><div class="stat-sub" id="statLatestBmi"></div></div>
       <div class="stat-tile"><div class="label">7日平均</div><div class="value" id="stat7d">-</div></div>
       <div class="stat-tile"><div class="label">目標まで</div><div class="value" id="statGoal">-</div><div class="stat-sub" id="statGoalBmi"></div></div>
     </div>
@@ -1281,7 +1283,8 @@ function renderAll(){
   (function(){
     var el = document.getElementById('statLatestBmi'); if(!el) return;
     var b = latest ? bmiOf(latest.weight) : null;
-    el.textContent = b !== null ? 'BMI ' + b.toFixed(1) + '（' + bmiLabel(b) + '）' : '';
+    el.textContent = b !== null ? bmiLabel(b) : (latest ? '身長を設定してください' : '');
+    var v = document.getElementById('statBmi'); if(v) v.textContent = b !== null ? b.toFixed(1) : '-';
   })();
   var last7 = records.slice(-7);
   var avg7 = last7.length ? (last7.reduce(function(s,r){return s+r.weight;},0) / last7.length) : null;
