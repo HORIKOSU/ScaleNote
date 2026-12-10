@@ -273,7 +273,7 @@
 
   <section id="dashboard" class="active">
     <div class="stat-row">
-      <div class="stat-tile"><div class="label">最新体重</div><div class="value" id="statLatest">-</div><div class="stat-sub" id="statLatestDate"></div></div>
+      <div class="stat-tile"><div class="label">最新体重</div><div class="value" id="statLatest">-</div><div class="stat-sub" id="statLatestDate"></div><div class="stat-sub" id="statLatestBmi"></div></div>
       <div class="stat-tile"><div class="label">7日平均</div><div class="value" id="stat7d">-</div></div>
       <div class="stat-tile"><div class="label">目標まで</div><div class="value" id="statGoal">-</div></div>
     </div>
@@ -300,6 +300,10 @@
     </div>
     <div class="card">
       <h2>体重の推移</h2>
+      <div class="period-filter" id="chartModeFilter">
+        <button data-mode="weight" class="active">体重(kg)</button>
+        <button data-mode="bmi">BMI</button>
+      </div>
       <div class="period-filter" id="periodFilter">
         <button data-period="1w">1週間</button>
         <button data-period="1m">1ヶ月</button>
@@ -1196,6 +1200,23 @@ function renderRateChart(records){
   }
 }
 
+function bmiOf(w){
+  var h = state.profile && state.profile.height;
+  if(!h || !w) return null;
+  var m = h/100;
+  return w/(m*m);
+}
+function bmiLabel(b){
+  if(b === null) return '';
+  if(b < 18.5) return '低体重';
+  if(b < 25) return '普通体重';
+  if(b < 30) return '肥満(1度)';
+  if(b < 35) return '肥満(2度)';
+  if(b < 40) return '肥満(3度)';
+  return '肥満(4度)';
+}
+var chartMode = 'weight';
+
 function trendFit(arr){
   var n = arr.length;
   if(n < 3) return null;
@@ -1243,6 +1264,11 @@ function renderAll(){
   var latest = records.length ? records[records.length-1] : null;
   document.getElementById('statLatest').textContent = latest ? latest.weight.toFixed(1) + 'kg' : '-';
   (function(){ var el = document.getElementById('statLatestDate'); if(!el) return; if(latest){ var lp = latest.date.split('-'); el.textContent = lp[0] + '/' + parseInt(lp[1],10) + '/' + parseInt(lp[2],10) + '時点'; } else { el.textContent = ''; } })();
+  (function(){
+    var el = document.getElementById('statLatestBmi'); if(!el) return;
+    var b = latest ? bmiOf(latest.weight) : null;
+    el.textContent = b !== null ? 'BMI ' + b.toFixed(1) + '（' + bmiLabel(b) + '）' : '';
+  })();
   var last7 = records.slice(-7);
   var avg7 = last7.length ? (last7.reduce(function(s,r){return s+r.weight;},0) / last7.length) : null;
   document.getElementById('stat7d').textContent = avg7 !== null ? avg7.toFixed(1) + 'kg' : '-';
@@ -1289,7 +1315,8 @@ function renderAll(){
     document.getElementById('progressPct').textContent = '達成率 ' + Math.round(pct) + '%';
     document.getElementById('progressBar').style.width = pct + '%';
     document.getElementById('progressStartLabel').textContent = '開始 ' + startWeight.toFixed(1) + 'kg';
-    document.getElementById('progressGoalLabel').textContent = '目標 ' + state.goalWeight.toFixed(1) + 'kg';
+    var gb = bmiOf(state.goalWeight);
+    document.getElementById('progressGoalLabel').textContent = '目標 ' + state.goalWeight.toFixed(1) + 'kg' + (gb !== null ? '（BMI ' + gb.toFixed(1) + '）' : '');
   } else {
     progressWrap.style.display = 'none';
   }
@@ -1326,6 +1353,9 @@ function renderAll(){
   var labels = chartRecords.map(function(r){ return r.date.slice(5); });
   var fullDates = chartRecords.map(function(r){ return r.date; });
   var weights = chartRecords.map(function(r){ return r.weight; });
+  var isBmi = (chartMode === 'bmi') && !!(state.profile && state.profile.height);
+  if(isBmi) weights = weights.map(function(w){ return Number(bmiOf(w).toFixed(2)); });
+  var unit = isBmi ? '' : 'kg';
   var ptRadius = chartRecords.length > 60 ? 0 : 3;
   var fit = trendFit(weights);
   var trendEl = document.getElementById('trendSlopeNote');
@@ -1340,7 +1370,7 @@ function renderAll(){
     if(Math.abs(perWeek) < 0.005) perWeek = 0;
     var tc = perWeek < -0.02 ? 'var(--series-3)' : (perWeek > 0.02 ? 'var(--series-2)' : 'var(--text-secondary)');
     trendEl.style.display = 'block';
-    trendEl.innerHTML = '傾向線：<span style="color:' + tc + ';font-weight:700;">週あたり ' + (perWeek>0?'+':'') + perWeek.toFixed(2) + 'kg</span>　(点線)';
+    trendEl.innerHTML = '傾向線：<span style="color:' + tc + ';font-weight:700;">週あたり ' + (perWeek>0?'+':'') + perWeek.toFixed(2) + (isBmi ? '' : 'kg') + '</span>　(点線)';
   } else { trendEl.style.display = 'none'; }
   if(chartInstance) chartInstance.destroy();
   chartInstance = new Chart(ctx, {
@@ -1348,7 +1378,7 @@ function renderAll(){
     data: {
       labels: labels,
       datasets: [{
-        label: '体重(kg)',
+        label: isBmi ? 'BMI' : '体重(kg)',
         data: weights,
         borderColor: '#2a78d6',
         backgroundColor: 'rgba(42,120,214,0.12)',
@@ -1379,16 +1409,16 @@ function renderAll(){
           callbacks: {
             title: function(items){ return items.length ? fullDates[items[0].dataIndex] : ''; },
             label: function(ctx){
-              if(ctx.datasetIndex === 1) return '傾向線：' + ctx.parsed.y.toFixed(1) + 'kg';
+              if(ctx.datasetIndex === 1) return '傾向線：' + ctx.parsed.y.toFixed(isBmi?2:1) + unit;
               var idx = ctx.dataIndex;
               var diffText = '';
               if(idx > 0){
                 var diff = weights[idx] - weights[idx-1];
                 var sign = diff > 0 ? '+' : '';
                 var diffLabel = useWeekly ? '前週比' : '前日比';
-                diffText = '（' + diffLabel + ' ' + sign + diff.toFixed(1) + 'kg）';
+                diffText = '（' + diffLabel + ' ' + sign + diff.toFixed(isBmi?2:1) + unit + '）';
               }
-              return ctx.dataset.label + '：' + ctx.parsed.y.toFixed(1) + 'kg' + diffText;
+              return ctx.dataset.label + '：' + ctx.parsed.y.toFixed(isBmi?1:1) + unit + (isBmi ? '（' + bmiLabel(ctx.parsed.y) + '）' : '') + diffText;
             }
           }
         }
@@ -1415,6 +1445,13 @@ function renderAll(){
   }
 }
 
+document.querySelectorAll('#chartModeFilter button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    chartMode = btn.getAttribute('data-mode');
+    document.querySelectorAll('#chartModeFilter button').forEach(function(b){ b.classList.toggle('active', b === btn); });
+    renderAll();
+  });
+});
 document.querySelectorAll('#periodFilter button').forEach(function(btn){
   btn.addEventListener('click', function(){
     var period = btn.dataset.period;
