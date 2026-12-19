@@ -273,6 +273,7 @@
 <div class="wrap">
 
   <section id="dashboard" class="active">
+    <div id="accessCount" style="text-align:right;font-size:11px;color:var(--text-secondary);margin:0 4px 8px;"></div>
     <div class="stat-row">
       <div class="stat-tile"><div class="label">最新体重</div><div class="value" id="statLatest">-</div><div class="stat-sub" id="statLatestDate"></div></div>
       <div class="stat-tile"><div class="label">BMI</div><div class="value" id="statBmi">-</div><div class="stat-sub" id="statLatestBmi"></div></div>
@@ -1226,6 +1227,24 @@ function bmiLabel(b){
   return '肥満(4度)';
 }
 var chartMode = 'weight';
+// アクセス数（この端末で開いた回数。ブラウザのデータを消すと0に戻る）
+(function(){
+  var KEY = 'scalenote_access_v1', today = new Date();
+  var ds = today.getFullYear() + '-' + ('0'+(today.getMonth()+1)).slice(-2) + '-' + ('0'+today.getDate()).slice(-2);
+  var a = { total: 0, days: {}, since: ds };
+  try { var raw = localStorage.getItem(KEY); if(raw) a = JSON.parse(raw); } catch(e){}
+  if(!a.days) a.days = {};
+  a.total = (a.total || 0) + 1;
+  a.days[ds] = (a.days[ds] || 0) + 1;
+  var keys = Object.keys(a.days).sort();
+  while(keys.length > 60){ delete a.days[keys.shift()]; }
+  try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){}
+  var wk = 0;
+  for(var i=0;i<7;i++){ var d = new Date(today.getTime() - i*86400000);
+    var k = d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+    wk += a.days[k] || 0; }
+  window.__accessText = 'アクセス 今日 ' + a.days[ds] + '回 ／ 直近7日 ' + wk + '回 ／ 累計 ' + a.total + '回（この端末）';
+})();
 function bmi25Weight(){
   var h = state.profile && state.profile.height;
   if(!h) return null;
@@ -1274,6 +1293,7 @@ function renderTrendTable(records){
 }
 
 function renderAll(){
+  (function(){ var el = document.getElementById('accessCount'); if(el && window.__accessText) el.textContent = window.__accessText; })();
   var records = (state.records || []).slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; });
 
   // 統計
