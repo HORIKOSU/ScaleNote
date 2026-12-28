@@ -101,6 +101,16 @@
     #meal > .sub-tabs{grid-column:1 / -1; max-width:420px; margin-left:auto; margin-right:auto; width:100%;}
     #meal > .card{max-width:none !important; margin-left:0 !important; margin-right:0 !important;}
   }
+  @media (max-width:520px){
+    table.trend-table{font-size:12px;}
+    table.trend-table th, table.trend-table td{padding:7px 3px;}
+    .tbar{width:44px;}
+    .tbadge{padding:2px 6px; font-size:11px;}
+  }
+  .tbadge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap;}
+  .tbar{height:4px; border-radius:2px; background:#eef1f8; margin-top:4px; width:64px; margin-left:auto; overflow:hidden;}
+  .tbar > i{display:block; height:100%; border-radius:2px;}
+  .tbest{color:#e0a92e; font-size:13px;}
   .trend-table thead th{position:sticky; top:0; background:#fff; z-index:1;}
   .trend-table tr.trend-latest td{background:#f2f7ff; font-weight:700;}
   .trend-legend{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11px; color:var(--text-secondary); margin-bottom:10px;}
@@ -125,6 +135,17 @@
   .hist-row{display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:12px;}
   .hist-row .d{font-size:12px; color:var(--text-secondary);}
   .hist-row .w{font-size:16px; font-weight:700;}
+  .hs-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .hs-tile{background:#f4f6fb; border-radius:14px; padding:10px 6px; text-align:center;}
+  .hs-tile .l{font-size:11px; color:var(--text-secondary);}
+  .hs-tile .v{font-size:17px; font-weight:800; margin-top:2px;}
+  .hs-tile .s{font-size:10px; color:var(--text-secondary); margin-top:1px;}
+  .hm-right{display:flex; align-items:center; gap:10px;}
+  .hm-right svg{display:block;}
+  .hist-row .d b{font-weight:700; color:var(--text-primary);}
+  .hist-row .d .sat{color:#2a78d6;} .hist-row .d .sun{color:#e0503c;}
+  .hist-row .hd{padding:2px 8px; border-radius:999px; font-size:12px;}
+  .hist-row.latest{background:#f2f7ff; border-color:#cfe0fb;}
   details.hist-month{border:1px solid var(--border); border-radius:14px; padding:0 10px; margin-bottom:8px; background:#fff;}
   details.hist-month > summary{cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; padding:12px 2px; font-size:14px; font-weight:700;}
   details.hist-month > summary .hm-sub{font-size:12px; font-weight:500; color:var(--text-secondary);}
@@ -135,15 +156,15 @@
   .hist-row .del{border:none; background:none; color:#c0392b; font-size:12px; cursor:pointer;}
   .chart-wrap{position:relative; height:380px;}
   @media (min-width:900px){
-    .wrap{max-width:1400px; padding:0 32px;}
-    header.app-header{max-width:1400px; padding-left:52px;}
-    .chart-wrap{height:500px;}
+    .wrap{max-width:1080px; padding:0 16px;}
+    header.app-header{max-width:1080px; padding-left:36px;}
+    .chart-wrap{height:440px;}
     .rate-chart-wrap{height:300px;}
     .trend-table-wrap{max-height:520px;}
     #dashboard.active{display:grid; grid-template-columns:1fr 1fr; column-gap:16px; align-items:start;}
     #dashboard > #accessCount, #dashboard > .stat-row, #dashboard > .motivation-card{grid-column:1 / -1;}
     #dashboard > .card{grid-column:1 / -1;}
-    section:not(#dashboard) > .card{max-width:1000px; margin-left:auto; margin-right:auto;}
+    section:not(#dashboard) > .card{max-width:860px; margin-left:auto; margin-right:auto;}
   }
   .rate-chart-wrap{position:relative; height:240px; margin-bottom:14px;}
   .goal-note{font-size:13px; margin-top:10px; padding:10px 12px; background:#eef5ff; border-radius:10px;}
@@ -589,6 +610,10 @@
   </section>
 
   <section id="add">
+    <div class="card" id="histSummary">
+      <h2>記録のまとめ</h2>
+      <div class="hs-grid" id="histSummaryGrid"></div>
+    </div>
     <div class="card">
       <h2>履歴</h2>
       <div class="hist-list" id="histList"></div>
@@ -1305,6 +1330,18 @@ function bmiLabel(b){
 }
 var chartMode = 'weight';
 var histOpen = null;
+function sparkSvg(vals, color){
+  if(vals.length < 2) return '';
+  var w = 64, h = 22, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rg = (mx - mn) || 1;
+  var pts = vals.map(function(v, i){ return (i * (w - 4) / (vals.length - 1) + 2).toFixed(1) + ',' + (h - 3 - (v - mn) / rg * (h - 6)).toFixed(1); }).join(' ');
+  return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function fmtHistDate(ds){
+  var p = ds.split('-'), d = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+  var wd = ['日','月','火','水','木','金','土'][d.getDay()];
+  var cls = d.getDay() === 6 ? 'sat' : (d.getDay() === 0 ? 'sun' : '');
+  return '<b>' + parseInt(p[1],10) + '/' + parseInt(p[2],10) + '</b> <span class="' + cls + '">（' + wd + '）</span>';
+}
 // アクセス数（この端末で開いた回数。ブラウザのデータを消すと0に戻る）
 (function(){
   var KEY = 'scalenote_access_v1', today = new Date();
@@ -1351,6 +1388,9 @@ function renderTrendTable(records){
     body.innerHTML = '<tr><td colspan="5" class="empty-note">データがありません</td></tr>';
     return;
   }
+  var avgVals = data.map(function(d){ return d.avg; });
+  var aMin = Math.min.apply(null, avgVals), aMax = Math.max.apply(null, avgVals), aRg = (aMax - aMin) || 1;
+  var bestIdx = data.length >= 3 ? avgVals.indexOf(aMin) : -1;
   body.innerHTML = data.map(function(d, i){
     var rateCell = '-';
     var rangeCell = (d.count > 1) ? '<span style="font-size:12px;">' + d.min.toFixed(1) + '〜' + d.max.toFixed(1) + '</span>' : '-';
@@ -1363,11 +1403,17 @@ function renderTrendTable(records){
     var diffCell = '-';
     if(i < data.length - 1){
       var diff = d.avg - data[i+1].avg;
+      if(Math.abs(diff) < 0.05) diff = 0;
       var sign = diff > 0 ? '+' : '';
-      var diffColor = diff > 0 ? 'var(--series-2)' : (diff < 0 ? 'var(--series-3)' : '');
-      diffCell = '<span style="color:' + diffColor + ';">' + sign + diff.toFixed(1) + 'kg</span>';
+      var diffColor = diff > 0.001 ? 'var(--series-2)' : (diff < -0.001 ? 'var(--series-3)' : 'var(--text-secondary)');
+      var diffBg = diff < -0.001 ? '#e8f6ee' : (diff > 0.001 ? '#fdeee7' : '#eef1f8');
+      diffCell = '<span class="tbadge" style="color:' + diffColor + ';background:' + diffBg + ';">' + (diff < -0.001 ? '▼ ' : (diff > 0.001 ? '▲ ' : '')) + sign + diff.toFixed(1) + '</span>';
     }
-    return '<tr' + (i === 0 ? ' class="trend-latest"' : '') + '><td>' + formatTrendLabel(d.label, tableGranularity) + '</td><td>' + d.avg.toFixed(1) + 'kg</td><td>' + diffCell + '</td><td>' + rangeCell + '</td><td>' + rateCell + '</td></tr>';
+    var barPct = Math.round(18 + (d.avg - aMin) / aRg * 82);
+    var barCol = (i === bestIdx) ? '#3fa66a' : '#2a78d6';
+    var avgCell = d.avg.toFixed(1) + 'kg<div class="tbar"><i style="width:' + barPct + '%;background:' + barCol + ';"></i></div>';
+    var labelCell = formatTrendLabel(d.label, tableGranularity) + (i === bestIdx ? ' <span class="tbest" title="平均が最も低い期間">★</span>' : '');
+    return '<tr' + (i === 0 ? ' class="trend-latest"' : '') + '><td>' + labelCell + '</td><td>' + avgCell + '</td><td>' + diffCell + '</td><td>' + rangeCell + '</td><td>' + rateCell + '</td></tr>';
   }).join('');
 }
 
@@ -1583,6 +1629,16 @@ function renderAll(){
   if(!records.length){
     histEl.innerHTML = '<div class="empty-note">まだ記録がありません。</div>';
   } else {
+    (function(){
+      var ws = records.map(function(r){ return r.weight; });
+      var mxI = ws.indexOf(Math.max.apply(null, ws)), mnI = ws.indexOf(Math.min.apply(null, ws));
+      var avgAll = ws.reduce(function(a,b){ return a + b; }, 0) / ws.length;
+      var g = document.getElementById('histSummaryGrid');
+      if(g) g.innerHTML =
+        '<div class="hs-tile"><div class="l">記録</div><div class="v">' + records.length + '日</div><div class="s">平均 ' + avgAll.toFixed(1) + 'kg</div></div>' +
+        '<div class="hs-tile"><div class="l">最低</div><div class="v" style="color:#3fa66a;">' + ws[mnI].toFixed(1) + '</div><div class="s">' + records[mnI].date + '</div></div>' +
+        '<div class="hs-tile"><div class="l">最高</div><div class="v" style="color:#eb6834;">' + ws[mxI].toFixed(1) + '</div><div class="s">' + records[mxI].date + '</div></div>';
+    })();
     var months = {}, order = [];
     records.forEach(function(r, idx){
       var k = r.date.slice(0,7);
@@ -1601,11 +1657,16 @@ function renderAll(){
         if(x.prev){
           var df = r.weight - x.prev.weight;
           var col = df < -0.001 ? 'var(--series-3)' : (df > 0.001 ? 'var(--series-2)' : 'var(--text-secondary)');
-          diffHtml = '<span class="hd" style="color:' + col + ';">' + (df > 0 ? '+' : '') + df.toFixed(1) + 'kg</span>';
+          var bg = df < -0.001 ? '#e8f6ee' : (df > 0.001 ? '#fdeee7' : '#eef1f8');
+          diffHtml = '<span class="hd" style="color:' + col + ';background:' + bg + ';">' + (df < -0.001 ? '▼ ' : (df > 0.001 ? '▲ ' : '')) + (df > 0 ? '+' : '') + df.toFixed(1) + 'kg</span>';
         }
-        return '<div class="hist-row"><div><div class="d">' + r.date + '</div><div class="w">' + r.weight.toFixed(1) + 'kg' + (r.bodyFat!=null?' ／ 体脂肪 '+r.bodyFat.toFixed(1)+'%':'') + '</div></div><div class="hist-right">' + diffHtml + '<button class="del" data-date="' + r.date + '">削除</button></div></div>';
+        return '<div class="hist-row' + (r.date === records[records.length-1].date ? ' latest' : '') + '"><div><div class="d">' + fmtHistDate(r.date) + '</div><div class="w">' + r.weight.toFixed(1) + 'kg' + (r.bodyFat!=null?' ／ 体脂肪 '+r.bodyFat.toFixed(1)+'%':'') + '</div></div><div class="hist-right">' + diffHtml + '<button class="del" data-date="' + r.date + '">削除</button></div></div>';
       }).join('');
-      return '<details class="hist-month" data-month="' + k + '"' + (open ? ' open' : '') + '><summary><span>' + parts[0] + '年' + parseInt(parts[1],10) + '月</span><span class="hm-sub">' + items.length + '件 ／ 平均 ' + avg.toFixed(1) + 'kg</span></summary><div class="hist-list">' + rows + '</div></details>';
+      var chrono = items.slice().reverse().map(function(x){ return x.r.weight; });
+      var mchg = chrono.length > 1 ? chrono[chrono.length-1] - chrono[0] : null;
+      var mcol = mchg === null ? '#8a93a6' : (mchg < -0.001 ? '#3fa66a' : (mchg > 0.001 ? '#eb6834' : '#8a93a6'));
+      var mtxt = mchg === null ? '' : '<span style="color:' + mcol + ';font-weight:700;">' + (mchg > 0 ? '+' : '') + mchg.toFixed(1) + 'kg</span>　';
+      return '<details class="hist-month" data-month="' + k + '"' + (open ? ' open' : '') + '><summary><span>' + parts[0] + '年' + parseInt(parts[1],10) + '月<br><span class="hm-sub">' + items.length + '件 ／ 平均 ' + avg.toFixed(1) + 'kg</span></span><span class="hm-right"><span class="hm-sub">' + mtxt + '</span>' + sparkSvg(chrono, mcol) + '</span></summary><div class="hist-list">' + rows + '</div></details>';
     }).join('');
     histEl.querySelectorAll('details.hist-month').forEach(function(d){
       d.addEventListener('toggle', function(){ histOpen[d.dataset.month] = d.open; });
