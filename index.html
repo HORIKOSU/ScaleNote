@@ -64,6 +64,45 @@
   table.trend-table th, table.trend-table td{padding:8px 6px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap;}
   table.trend-table th:first-child, table.trend-table td:first-child{text-align:left;}
   .trend-table-wrap{max-height:340px; overflow-y:auto;}
+  /* --- サブタブ（食事タブ） --- */
+  .sub-tabs{display:flex; gap:4px; background:#e9edf6; border-radius:999px; padding:4px; margin-bottom:14px; position:sticky; top:8px; z-index:5;}
+  .sub-tabs button{flex:1; border:none; background:transparent; padding:9px 6px; border-radius:999px; font-size:13px; font-weight:700; color:var(--text-secondary); cursor:pointer;}
+  .sub-tabs button.active{background:#fff; color:var(--series-1); box-shadow:0 1px 6px rgba(30,40,90,0.12);}
+  #meal > .card.msub{display:none;}
+  #meal[data-sub="today"] > .card.s-today, #meal[data-sub="add"] > .card.s-add, #meal[data-sub="ex"] > .card.s-ex{display:block;}
+  /* --- 食べたもの行 --- */
+  .meal-row.mr{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px;}
+  .mr-time input.mt{font-size:13px; font-weight:700; padding:6px 6px;}
+  .mr-main .n{margin-bottom:4px;}
+  .mr-chips{display:flex; flex-wrap:wrap; gap:4px;}
+  .mr-chips .c{font-size:11px; padding:2px 8px; border-radius:999px; background:#eef1f8; color:#4a5060; font-weight:600;}
+  .mr-chips .c.k{background:#fff1e8; color:#d9531e;}
+  /* --- 目標タブ --- */
+  .goal-hero{background:linear-gradient(135deg,#eef5ff,#f4fbf6); border-radius:16px; padding:14px; margin-bottom:14px;}
+  .goal-hero .progress-pct{font-size:30px;}
+  details.tips{margin-top:12px; border-top:1px solid var(--border); padding-top:10px;}
+  details.tips > summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--text-secondary); list-style:none;}
+  details.tips > summary::after{content:' ▾';}
+  details.tips[open] > summary::after{content:' ▴';}
+  /* --- 設定タブ（コンパクト） --- */
+  #settings .card{padding:14px; margin-bottom:10px;}
+  #settings .card h2{margin-bottom:8px;}
+  #settings label{margin-top:6px;}
+  #settings input, #settings select{padding:8px 10px;}
+  #settings button.primary{margin-top:10px; padding:10px;}
+  details.card.fold > summary{cursor:pointer; font-size:15px; font-weight:700; list-style:none; display:flex; justify-content:space-between; align-items:center;}
+  details.card.fold > summary::after{content:'＋'; color:var(--text-secondary); font-weight:400;}
+  details.card.fold[open] > summary::after{content:'－';}
+  details.card.fold[open] > summary{margin-bottom:8px;}
+  @media (min-width:900px){
+    #settings.active{display:grid; grid-template-columns:1fr 1fr; column-gap:14px; align-items:start;}
+    #settings > .card{max-width:none !important; margin-left:0 !important; margin-right:0 !important;}
+    #meal.active{display:grid; grid-template-columns:1fr 1fr; column-gap:14px; align-items:start;}
+    #meal > .sub-tabs{grid-column:1 / -1; max-width:420px; margin-left:auto; margin-right:auto; width:100%;}
+    #meal > .card{max-width:none !important; margin-left:0 !important; margin-right:0 !important;}
+  }
+  .trend-table thead th{position:sticky; top:0; background:#fff; z-index:1;}
+  .trend-table tr.trend-latest td{background:#f2f7ff; font-weight:700;}
   .trend-legend{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11px; color:var(--text-secondary); margin-bottom:10px;}
   .trend-legend-item{display:inline-flex; align-items:center; gap:4px; white-space:nowrap;}
   .trend-dot{display:inline-block; width:8px; height:8px; border-radius:50%; flex-shrink:0;}
@@ -86,8 +125,26 @@
   .hist-row{display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:12px;}
   .hist-row .d{font-size:12px; color:var(--text-secondary);}
   .hist-row .w{font-size:16px; font-weight:700;}
+  details.hist-month{border:1px solid var(--border); border-radius:14px; padding:0 10px; margin-bottom:8px; background:#fff;}
+  details.hist-month > summary{cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; padding:12px 2px; font-size:14px; font-weight:700;}
+  details.hist-month > summary .hm-sub{font-size:12px; font-weight:500; color:var(--text-secondary);}
+  details.hist-month[open] > summary{border-bottom:1px solid var(--border); margin-bottom:8px;}
+  details.hist-month .hist-list{padding-bottom:10px;}
+  .hist-right{display:flex; align-items:center; gap:12px;}
+  .hist-row .hd{font-size:13px; font-weight:700;}
   .hist-row .del{border:none; background:none; color:#c0392b; font-size:12px; cursor:pointer;}
   .chart-wrap{position:relative; height:380px;}
+  @media (min-width:900px){
+    .wrap{max-width:1400px; padding:0 32px;}
+    header.app-header{max-width:1400px; padding-left:52px;}
+    .chart-wrap{height:500px;}
+    .rate-chart-wrap{height:300px;}
+    .trend-table-wrap{max-height:520px;}
+    #dashboard.active{display:grid; grid-template-columns:1fr 1fr; column-gap:16px; align-items:start;}
+    #dashboard > #accessCount, #dashboard > .stat-row, #dashboard > .motivation-card{grid-column:1 / -1;}
+    #dashboard > .card{grid-column:1 / -1;}
+    section:not(#dashboard) > .card{max-width:1000px; margin-left:auto; margin-right:auto;}
+  }
   .rate-chart-wrap{position:relative; height:240px; margin-bottom:14px;}
   .goal-note{font-size:13px; margin-top:10px; padding:10px 12px; background:#eef5ff; border-radius:10px;}
   .empty-note{font-size:13px; color:var(--text-secondary); text-align:center; padding:20px 0;}
@@ -333,8 +390,8 @@
         <button data-granularity="year">年別</button>
       </div>
       <div class="period-filter" id="trendChartType">
-        <button data-chart="rate" class="active">記録達成率</button>
-        <button data-chart="avg">平均体重</button>
+        <button data-chart="avg" class="active">平均体重</button>
+        <button data-chart="rate">記録達成率</button>
       </div>
       <div class="rate-chart-wrap" id="rateChartWrap"><canvas id="rateChart"></canvas></div>
       <div class="trend-legend" id="trendLegend">
@@ -345,14 +402,19 @@
       </div>
       <div class="trend-table-wrap">
         <table class="trend-table" id="trendTable">
-          <thead><tr><th>期間</th><th>平均体重</th><th id="trendDiffHeader">前比</th><th>件数</th><th>記録率</th></tr></thead>
+          <thead><tr><th>期間</th><th>平均体重</th><th id="trendDiffHeader">前比</th><th>最小〜最大</th><th>記録</th></tr></thead>
           <tbody id="trendTableBody"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <section id="meal">
+  <section id="meal" data-sub="today">
+    <div class="sub-tabs" id="mealSub">
+      <button data-sub="today" class="active">今日</button>
+      <button data-sub="add">食事を追加</button>
+      <button data-sub="ex">運動</button>
+    </div>
     <div class="card" id="balanceCard">
       <h2>今日のカロリー収支</h2>
       <div class="bal-main"><span id="balValue">-</span><span class="bal-unit"> kcal</span></div>
@@ -469,19 +531,22 @@
   <section id="goal">
     <div class="card">
       <h2>目標体重・期限</h2>
-      <label>目標体重 (kg)</label>
-      <input type="number" step="0.1" id="goalWeightInput" placeholder="例：65.0">
-      <label>期限</label>
-      <input type="date" id="goalDeadlineInput">
-      <button id="bmiGoalBtn" type="button" style="margin-bottom:8px;">BMI 25未満になる体重を入力</button>
-      <div id="bmiGoalHint" style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;"></div>
-      <button class="primary" id="saveGoalBtn">目標を保存</button>
-      <div class="progress-wrap" id="progressWrap" style="display:none;">
-        <div class="progress-pct" id="progressPct">-</div>
-        <div class="progress-track"><div class="progress-bar" id="progressBar" style="width:0%;"></div></div>
-        <div class="progress-label"><span id="progressStartLabel"></span><span id="progressGoalLabel"></span></div>
+      <div class="goal-hero" id="goalHero">
+        <div class="progress-wrap" id="progressWrap" style="display:none;">
+          <div class="progress-pct" id="progressPct">-</div>
+          <div class="progress-track"><div class="progress-bar" id="progressBar" style="width:0%;"></div></div>
+          <div class="progress-label"><span id="progressStartLabel"></span><span id="progressGoalLabel"></span></div>
+        </div>
+        <div class="goal-note" id="goalNote" style="display:none;"></div>
+        <div id="goalHeroEmpty" style="font-size:13px;color:var(--text-secondary);">目標を保存すると、達成率がここに表示されます。</div>
       </div>
-      <div class="goal-note" id="goalNote" style="display:none;"></div>
+      <div class="row2">
+        <div><label>目標体重 (kg)</label><input type="number" step="0.1" id="goalWeightInput" placeholder="例：65.0"></div>
+        <div><label>期限</label><input type="date" id="goalDeadlineInput"></div>
+      </div>
+      <button class="secondary" id="bmiGoalBtn" type="button">BMI 25未満になる体重を入力</button>
+      <div id="bmiGoalHint" style="font-size:12px;color:var(--text-secondary);margin-top:6px;"></div>
+      <button class="primary" id="saveGoalBtn">目標を保存</button>
     </div>
 
     <div class="card">
@@ -510,6 +575,7 @@
       <input type="number" step="0.5" min="3" id="runSpeed">
       <button class="primary" id="saveRunGoalBtn">ラントレ目標を保存</button>
       <div class="run-summary" id="runSummary"></div>
+      <details class="tips"><summary>走るときのコツ</summary>
       <ul class="run-tips">
         <li>ペースは「少し息が弾むが会話できる」強さ（最大心拍の60〜70%）</li>
         <li>トレッドミルは傾斜1%で屋外に近い負荷になります</li>
@@ -518,22 +584,11 @@
         <li>筋トレと同日なら、筋トレを先に、ランを後に</li>
         <li>減量は食事が主役。ランは消費を上乗せする位置づけです</li>
       </ul>
+      </details>
     </div>
   </section>
 
   <section id="add">
-    <div class="card">
-      <h2>記録を追加（手動入力）</h2>
-      <label>日付</label>
-      <input type="date" id="addDate">
-      <label>体重 (kg)</label>
-      <input type="number" step="0.1" id="addWeight" placeholder="例：68.5">
-      <label>体脂肪率 (%)（任意）</label>
-      <input type="number" step="0.1" id="addBodyFat" placeholder="例：22.0">
-      <button class="primary" id="addBtn">記録を追加</button>
-      <div class="status-msg" id="addStatus"></div>
-    </div>
-
     <div class="card">
       <h2>履歴</h2>
       <div class="hist-list" id="histList"></div>
@@ -625,7 +680,7 @@
 </div>
 <nav class="tabbar">
   <button data-tab="dashboard" class="active"><span class="ti"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span class="tl">統計</span></button>
-  <button data-tab="add"><span class="ti"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="tl">記録</span></button>
+  <button data-tab="add"><span class="ti"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span class="tl">履歴</span></button>
   <button data-tab="meal"><span class="ti"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10"/><path d="M17 21V3c-2.5 1.5-4 4.5-4 8h4"/></svg></span><span class="tl">食事・運動</span></button>
   <button data-tab="goal"><span class="ti"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="tl">目標</span></button>
   <button data-tab="settings"><span class="ti"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="tl">設定</span></button>
@@ -678,7 +733,6 @@ document.getElementById('profileHeight').value = state.profile.height || '';
 document.getElementById('profileAge').value = state.profile.age || '';
 document.getElementById('profileGender').value = state.profile.gender || 'male';
 document.getElementById('profileActivity').value = state.profile.activity || 1.5;
-document.getElementById('addDate').value = new Date().toISOString().slice(0,10);
 
 // 初回オンボーディング画面
 function showOnboardingIfNeeded(){
@@ -832,33 +886,6 @@ function syncToGithub(){
   }).then(function(r){ return r && r.ok; }).catch(function(){ return false; });
 }
 
-document.getElementById('addBtn').addEventListener('click', function(){
-  var date = document.getElementById('addDate').value;
-  var weight = parseFloat(document.getElementById('addWeight').value);
-  var bodyFatRaw = document.getElementById('addBodyFat').value;
-  var bodyFat = bodyFatRaw === '' ? null : parseFloat(bodyFatRaw);
-  var statusEl = document.getElementById('addStatus');
-  if(!date || isNaN(weight)){
-    statusEl.textContent = '日付と体重を入力してください';
-    statusEl.className = 'status-msg err';
-    return;
-  }
-  var rec = { date: date, weight: weight, bodyFat: bodyFat, source: 'manual' };
-  // ローカルにも即時反映（同じ日付があれば上書き）
-  state.records = state.records.filter(function(r){ return r.date !== date; });
-  state.records.push(rec);
-  state.records.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-  persistState();
-  renderAll();
-  statusEl.textContent = '記録しました';
-  statusEl.className = 'status-msg ok';
-  if(ghConfigured()){
-    syncToGithub().then(function(ok){
-      if(ok){ statusEl.textContent = '記録しました（GitHubにも保存済み）'; }
-      else { statusEl.textContent = '記録しました（この端末のみ。GitHubへの保存に失敗しました）'; statusEl.className='status-msg err'; }
-    });
-  }
-});
 
 document.getElementById('bmiGoalBtn').addEventListener('click', function(){
   var t = bmi25Weight(), hint = document.getElementById('bmiGoalHint');
@@ -888,7 +915,6 @@ document.getElementById('saveProfileBtn').addEventListener('click', function(){
 });
 
 function deleteRecord(date){
-  if(!confirm(date + 'の記録を削除しますか？')) return;
   state.records = state.records.filter(function(r){ return r.date !== date; });
   persistState();
   renderAll();
@@ -975,7 +1001,7 @@ var chartInstance = null;
 var rateChartInstance = null;
 var chartPeriod = '3m';
 var tableGranularity = 'month';
-var trendChartType = 'rate';
+var trendChartType = 'avg';
 var customRange = { start: null, end: null };
 
 function computeStreak(records){
@@ -1085,7 +1111,7 @@ function aggregateByGranularity(records, granularity){
   return keys.map(function(k){
     var arr = groups[k];
     var avg = arr.reduce(function(s,w){return s+w;},0) / arr.length;
-    return { label: k, avg: avg, count: arr.length };
+    return { label: k, avg: avg, count: arr.length, min: Math.min.apply(null, arr), max: Math.max.apply(null, arr) };
   });
 }
 
@@ -1153,7 +1179,8 @@ function renderRateChart(records){
           label: '記録達成率(%)',
           data: rates,
           backgroundColor: colors,
-          borderRadius: 4
+          borderRadius: 6,
+          maxBarThickness: 24
         }]
       },
       options: {
@@ -1163,8 +1190,8 @@ function renderRateChart(records){
           tooltip: { callbacks: { label: function(ctx){ return ctx.parsed.y + '%'; } } }
         },
         scales: {
-          y: { min: 0, max: 100, ticks: { font: { size: 10 }, callback: function(v){ return v + '%'; } } },
-          x: { ticks: { font: { size: 10 } } }
+          y: { min: 0, max: 100, grid: GRID_Y, border: { display: false }, ticks: { font: { size: 11 }, stepSize: 25, callback: function(v){ return v + '%'; } } },
+          x: { grid: { display: false }, ticks: { font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } }
         }
       }
     });
@@ -1180,11 +1207,15 @@ function renderRateChart(records){
           label: '平均体重(kg)',
           data: avgs,
           borderColor: '#2a78d6',
-          backgroundColor: 'rgba(42,120,214,0.12)',
-          tension: 0.3,
+          borderWidth: 2.5,
+          backgroundColor: areaGradient('42,120,214'),
+          tension: 0.35,
           fill: true,
-          pointRadius: 3,
-          pointHoverRadius: 5
+          pointRadius: 3.5,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#2a78d6',
+          pointBorderWidth: 2,
+          pointHoverRadius: 6
         }].concat(fit2 ? [{
           label: '傾向線',
           data: fit2.line,
@@ -1204,13 +1235,58 @@ function renderRateChart(records){
           tooltip: { callbacks: { label: function(ctx){ return (ctx.datasetIndex===1?'傾向線：':'') + ctx.parsed.y.toFixed(1) + 'kg'; } } }
         },
         scales: {
-          y: { ticks: { font: { size: 10 } } },
-          x: { ticks: { font: { size: 10 } } }
+          y: { grid: GRID_Y, border: { display: false }, ticks: { font: { size: 11 } } },
+          x: { grid: { display: false }, ticks: { font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } }
         }
       }
     });
   }
 }
+
+// ===== グラフ共通デザイン =====
+(function(){
+  try{
+    Chart.defaults.font.family = '-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif';
+    Chart.defaults.color = '#5c6270';
+    var tt = Chart.defaults.plugins.tooltip;
+    tt.backgroundColor = 'rgba(28,32,48,0.94)';
+    tt.cornerRadius = 10; tt.padding = 10; tt.displayColors = false;
+    tt.titleFont = { size: 12, weight: '700' }; tt.bodyFont = { size: 12 };
+    tt.caretSize = 5;
+  }catch(e){}
+})();
+function areaGradient(rgb){
+  return function(c){
+    var a = c.chart.chartArea;
+    if(!a) return 'rgba(' + rgb + ',0.12)';
+    var g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+    g.addColorStop(0, 'rgba(' + rgb + ',0.30)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0.00)');
+    return g;
+  };
+}
+var GRID_Y = { color: 'rgba(20,30,70,0.07)', drawTicks: false };
+var lastValuePlugin = {
+  id: 'lastValue',
+  afterDatasetsDraw: function(chart){
+    var ds = chart.data.datasets[0]; if(!ds || !ds.data.length) return;
+    var meta = chart.getDatasetMeta(0), i = ds.data.length - 1, pt = meta.data[i];
+    if(!pt) return;
+    var ctx = chart.ctx, txt = String(ds.data[i]);
+    ctx.save();
+    ctx.font = '700 12px -apple-system,sans-serif';
+    var w = ctx.measureText(txt).width + 14, h = 22;
+    var x = Math.min(Math.max(pt.x - w/2, chart.chartArea.left), chart.chartArea.right - w), y = pt.y - 34;
+    if(y < chart.chartArea.top - 6) y = pt.y + 12;
+    ctx.fillStyle = '#2a78d6';
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x, y, w, h, 11); else ctx.rect(x, y, w, h);
+    ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x + w/2, y + h/2 + 0.5);
+    ctx.restore();
+  }
+};
 
 function bmiOf(w){
   var h = state.profile && state.profile.height;
@@ -1228,6 +1304,7 @@ function bmiLabel(b){
   return '肥満(4度)';
 }
 var chartMode = 'weight';
+var histOpen = null;
 // アクセス数（この端末で開いた回数。ブラウザのデータを消すと0に戻る）
 (function(){
   var KEY = 'scalenote_access_v1', today = new Date();
@@ -1276,6 +1353,7 @@ function renderTrendTable(records){
   }
   body.innerHTML = data.map(function(d, i){
     var rateCell = '-';
+    var rangeCell = (d.count > 1) ? '<span style="font-size:12px;">' + d.min.toFixed(1) + '〜' + d.max.toFixed(1) + '</span>' : '-';
     if(tableGranularity !== 'day'){
       var total = totalDaysForBucket(d.label, tableGranularity);
       var pct = total > 0 ? Math.round((d.count / total) * 100) : 0;
@@ -1289,7 +1367,7 @@ function renderTrendTable(records){
       var diffColor = diff > 0 ? 'var(--series-2)' : (diff < 0 ? 'var(--series-3)' : '');
       diffCell = '<span style="color:' + diffColor + ';">' + sign + diff.toFixed(1) + 'kg</span>';
     }
-    return '<tr><td>' + formatTrendLabel(d.label, tableGranularity) + '</td><td>' + d.avg.toFixed(1) + 'kg</td><td>' + diffCell + '</td><td>' + d.count + '件</td><td>' + rateCell + '</td></tr>';
+    return '<tr' + (i === 0 ? ' class="trend-latest"' : '') + '><td>' + formatTrendLabel(d.label, tableGranularity) + '</td><td>' + d.avg.toFixed(1) + 'kg</td><td>' + diffCell + '</td><td>' + rangeCell + '</td><td>' + rateCell + '</td></tr>';
   }).join('');
 }
 
@@ -1409,7 +1487,7 @@ function renderAll(){
   if(goalVal !== null) rangeVals.push(goalVal);
   var rMin = Math.min.apply(null, rangeVals), rMax = Math.max.apply(null, rangeVals);
   var pad = Math.max(isBmi ? 0.3 : 1, (rMax - rMin) * 0.12);
-  var yScale = { min: Math.floor((rMin - pad) * (isBmi?2:1)) / (isBmi?2:1), max: Math.ceil((rMax + pad) * (isBmi?2:1)) / (isBmi?2:1), ticks: { font: { size: 11 } } };
+  var yScale = { grid: GRID_Y, border: { display: false }, min: Math.floor((rMin - pad) * (isBmi?2:1)) / (isBmi?2:1), max: Math.ceil((rMax + pad) * (isBmi?2:1)) / (isBmi?2:1), ticks: { font: { size: 11 } } };
   var trendEl = document.getElementById('trendSlopeNote');
   if(!trendEl){
     trendEl = document.createElement('div');
@@ -1427,18 +1505,23 @@ function renderAll(){
   if(chartInstance) chartInstance.destroy();
   chartInstance = new Chart(ctx, {
     type: 'line',
+    plugins: [lastValuePlugin],
     data: {
       labels: labels,
       datasets: [{
         label: isBmi ? 'BMI' : '体重(kg)',
         data: weights,
         borderColor: '#2a78d6',
-        backgroundColor: 'rgba(42,120,214,0.12)',
-        tension: 0.3,
+        borderWidth: 2.5,
+        backgroundColor: areaGradient('42,120,214'),
+        tension: 0.35,
         fill: true,
-        pointRadius: ptRadius,
-        pointHoverRadius: 5,
-        pointHitRadius: 12
+        pointRadius: weights.map(function(_, i){ return i === weights.length - 1 ? 6 : ptRadius; }),
+        pointBackgroundColor: weights.map(function(_, i){ return i === weights.length - 1 ? '#2a78d6' : '#fff'; }),
+        pointBorderColor: '#2a78d6',
+        pointBorderWidth: 2,
+        pointHoverRadius: 6,
+        pointHitRadius: 14
       }].concat(fit ? [{
         label: '傾向線',
         data: fit.line,
@@ -1487,7 +1570,7 @@ function renderAll(){
           }
         }
       },
-      scales: { y: yScale, x: { ticks: { font: { size: 11 } } } }
+      scales: { y: yScale, x: { grid: { display: false }, border: { color: 'rgba(20,30,70,0.15)' }, ticks: { font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 } } }
     }
   });
 
@@ -1500,11 +1583,40 @@ function renderAll(){
   if(!records.length){
     histEl.innerHTML = '<div class="empty-note">まだ記録がありません。</div>';
   } else {
-    histEl.innerHTML = records.slice().reverse().map(function(r){
-      return '<div class="hist-row"><div><div class="d">' + r.date + '</div><div class="w">' + r.weight.toFixed(1) + 'kg' + (r.bodyFat!=null?' ／ 体脂肪 '+r.bodyFat.toFixed(1)+'%':'') + '</div></div><button class="del" data-date="'+r.date+'">削除</button></div>';
+    var months = {}, order = [];
+    records.forEach(function(r, idx){
+      var k = r.date.slice(0,7);
+      if(!months[k]){ months[k] = []; order.push(k); }
+      months[k].push({ r: r, prev: idx > 0 ? records[idx-1] : null });
+    });
+    order.reverse();
+    if(histOpen === null) histOpen = {};
+    histEl.innerHTML = order.map(function(k, mi){
+      var items = months[k].slice().reverse();
+      var avg = items.reduce(function(a, x){ return a + x.r.weight; }, 0) / items.length;
+      var open = (k in histOpen) ? histOpen[k] : (mi === 0);
+      var parts = k.split('-');
+      var rows = items.map(function(x){
+        var r = x.r, diffHtml = '';
+        if(x.prev){
+          var df = r.weight - x.prev.weight;
+          var col = df < -0.001 ? 'var(--series-3)' : (df > 0.001 ? 'var(--series-2)' : 'var(--text-secondary)');
+          diffHtml = '<span class="hd" style="color:' + col + ';">' + (df > 0 ? '+' : '') + df.toFixed(1) + 'kg</span>';
+        }
+        return '<div class="hist-row"><div><div class="d">' + r.date + '</div><div class="w">' + r.weight.toFixed(1) + 'kg' + (r.bodyFat!=null?' ／ 体脂肪 '+r.bodyFat.toFixed(1)+'%':'') + '</div></div><div class="hist-right">' + diffHtml + '<button class="del" data-date="' + r.date + '">削除</button></div></div>';
+      }).join('');
+      return '<details class="hist-month" data-month="' + k + '"' + (open ? ' open' : '') + '><summary><span>' + parts[0] + '年' + parseInt(parts[1],10) + '月</span><span class="hm-sub">' + items.length + '件 ／ 平均 ' + avg.toFixed(1) + 'kg</span></summary><div class="hist-list">' + rows + '</div></details>';
     }).join('');
+    histEl.querySelectorAll('details.hist-month').forEach(function(d){
+      d.addEventListener('toggle', function(){ histOpen[d.dataset.month] = d.open; });
+    });
     histEl.querySelectorAll('.del').forEach(function(btn){
-      btn.addEventListener('click', function(){ deleteRecord(btn.dataset.date); });
+      var timer = null;
+      btn.addEventListener('click', function(){
+        if(btn.dataset.armed === '1'){ clearTimeout(timer); deleteRecord(btn.dataset.date); return; }
+        btn.dataset.armed = '1'; btn.textContent = 'もう一度で削除'; btn.style.fontWeight = '700';
+        timer = setTimeout(function(){ btn.dataset.armed = ''; btn.textContent = '削除'; btn.style.fontWeight = ''; }, 3000);
+      });
     });
   }
 }
@@ -1638,7 +1750,7 @@ function renderMeals(){
   if(!items.length){ list.innerHTML = '<div class="empty-note">この日の食事はまだありません。</div>'; }
   else {
     list.innerHTML = items.map(function(m){
-      return '<div class="meal-row"><div><div class="n">' + escHtml(m.name) + '</div><div class="s"><input type="time" class="mt" data-id="' + m.id + '" value="' + (m.time || '') + '"> ／ ' + Math.round(m.kcal) + 'kcal ／ P ' + r1(m.p) + 'g ／ F ' + r1(m.f) + 'g ／ C ' + r1(m.c) + 'g</div></div><button class="del" data-id="' + m.id + '">削除</button></div>';
+      return '<div class="meal-row mr"><div class="mr-time"><input type="time" class="mt" data-id="' + m.id + '" value="' + (m.time || '') + '"></div><div class="mr-main"><div class="n">' + escHtml(m.name) + '</div><div class="mr-chips"><span class="c k">' + Math.round(m.kcal) + 'kcal</span><span class="c">P ' + r1(m.p) + 'g</span><span class="c">F ' + r1(m.f) + 'g</span><span class="c">C ' + r1(m.c) + 'g</span></div></div><button class="del" data-id="' + m.id + '">削除</button></div>';
     }).join('');
     list.querySelectorAll('.mt').forEach(function(inp){
       inp.addEventListener('change', function(){
@@ -2245,6 +2357,48 @@ renderMeals();
       document.getElementById(p[0] === 'splitDayBar' ? 'splitDayDetail' : 'splitNightDetail').hidden = !splitOpen[p[1]];
     });
   });
+})();
+
+// ===== 食事タブのサブタブ / 設定タブの折りたたみ / 目標の達成率表示 =====
+(function(){
+  var meal = document.getElementById('meal');
+  if(meal){
+    var map = [['カロリー収支','today'],['摂取カロリー','today'],['時間帯の配分','today'],['食べたもの','today add'],['商品を追加','add'],['よく使う商品','add'],['運動を記録','ex']];
+    Array.prototype.forEach.call(meal.querySelectorAll(':scope > .card'), function(card){
+      var h = card.querySelector('h2'); var t = h ? h.textContent : '';
+      var hit = map.filter(function(m){ return t.indexOf(m[0]) >= 0; })[0];
+      card.classList.add('msub');
+      (hit ? hit[1] : 'today').split(' ').forEach(function(k){ card.classList.add('s-' + k); });
+    });
+    var subKey = 'scalenote_mealsub_v1';
+    function setSub(v){
+      meal.setAttribute('data-sub', v);
+      document.querySelectorAll('#mealSub button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-sub') === v); });
+      try{ localStorage.setItem(subKey, v); }catch(e){}
+    }
+    document.querySelectorAll('#mealSub button').forEach(function(b){
+      b.addEventListener('click', function(){ setSub(b.getAttribute('data-sub')); window.scrollTo(0, 0); });
+    });
+    var saved = null; try{ saved = localStorage.getItem(subKey); }catch(e){}
+    setSub(saved === 'add' || saved === 'ex' ? saved : 'today');
+  }
+  var st = document.getElementById('settings');
+  if(st){
+    Array.prototype.forEach.call(st.querySelectorAll(':scope > .card'), function(card, i){
+      if(i < 2) return;
+      var h = card.querySelector('h2'); if(!h) return;
+      var d = document.createElement('details'); d.className = 'card fold';
+      var sm = document.createElement('summary'); sm.textContent = h.textContent; d.appendChild(sm);
+      h.remove();
+      while(card.firstChild) d.appendChild(card.firstChild);
+      card.parentNode.replaceChild(d, card);
+    });
+  }
+  var pw = document.getElementById('progressWrap'), he = document.getElementById('goalHeroEmpty');
+  if(pw && he){
+    new MutationObserver(function(){ he.style.display = pw.style.display === 'none' ? 'block' : 'none'; }).observe(pw, { attributes: true, attributeFilter: ['style'] });
+    he.style.display = pw.style.display === 'none' ? 'block' : 'none';
+  }
 })();
 </script>
 </body>
