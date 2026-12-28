@@ -25,12 +25,12 @@
 <style>
   :root{
     --series-1:#2a78d6; --series-2:#eb6834; --series-3:#3fa66a; --series-4:#e0a92e;
-    --surface-1:#ffffff; --page-plane:#f5f6fb; --text-primary:#1c1c1c; --text-secondary:#6b6b6b;
+    --surface-1:#ffffff; --page-plane:#f5f6fb; --text-primary:#1c1c1c; --text-secondary:#575757;
     --border:rgba(11,11,11,0.10); --radius-card:16px;
   }
   *{box-sizing:border-box; touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
   html{-webkit-text-size-adjust:100%;}
-  body{margin:0; background:var(--page-plane); color:var(--text-primary); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; padding-bottom:120px; overflow-x:hidden;}
+  body{margin:0; background:var(--page-plane); color:var(--text-primary); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; padding-bottom:150px; overflow-x:hidden;}
   header.app-header{background:transparent; color:var(--text-primary); padding:calc(22px + env(safe-area-inset-top)) 20px 8px; margin-bottom:8px; max-width:720px; margin-left:auto; margin-right:auto;}
   header.app-header h1{margin:0; font-size:22px; font-weight:800; letter-spacing:.01em;}
   header.app-header p{margin:4px 0 0; font-size:13px; color:var(--text-secondary);}
@@ -49,10 +49,10 @@
   .stat-row{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px;}
   @media (min-width:640px){ .stat-row{grid-template-columns:repeat(4,1fr);} }
   .stat-tile{background:var(--surface-1); border:1px solid rgba(20,30,70,0.05); box-shadow:0 2px 10px rgba(30,40,90,0.05); border-radius:18px; padding:14px 10px; text-align:center;}
-  .stat-tile .label{font-size:11px; color:var(--text-secondary);}
-  .stat-tile .stat-sub{font-size:10px; color:var(--text-secondary); margin-top:2px; min-height:12px;}
+  .stat-tile .label{font-size:12px; color:var(--text-secondary);}
+  .stat-tile .stat-sub{font-size:11px; color:var(--text-secondary); margin-top:2px; min-height:12px;}
   .stat-tile .value{font-size:20px; font-weight:700; margin-top:4px;}
-  .period-filter{display:flex; gap:6px; margin-bottom:12px; overflow-x:auto;}
+  .period-filter{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;}
   .period-filter button{border:1px solid var(--border); background:#fff; color:var(--text-secondary); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;}
   .period-filter button.active{background:var(--series-1); color:#fff; border-color:var(--series-1);}
   .custom-range-row{display:flex; align-items:center; gap:6px; margin-bottom:12px; flex-wrap:wrap;}
@@ -273,7 +273,7 @@
 <div class="wrap">
 
   <section id="dashboard" class="active">
-    <div id="accessCount" style="text-align:right;font-size:11px;color:var(--text-secondary);margin:0 4px 8px;"></div>
+    <div id="accessCount" style="text-align:right;font-size:12px;color:var(--text-secondary);margin:0 4px 8px;"></div>
     <div class="stat-row">
       <div class="stat-tile"><div class="label">最新体重</div><div class="value" id="statLatest">-</div><div class="stat-sub" id="statLatestDate"></div></div>
       <div class="stat-tile"><div class="label">BMI</div><div class="value" id="statBmi">-</div><div class="stat-sub" id="statLatestBmi"></div></div>
@@ -1133,6 +1133,7 @@ function renderRateChart(records){
 
   wrap.style.display = 'block';
   var data = aggregateByGranularity(records, tableGranularity).slice().reverse();
+  if(tableGranularity === 'month' && data.length > 12) data = data.slice(-12);
   var labels = data.map(function(d){ return formatTrendLabel(d.label, tableGranularity); });
   var ctx2 = document.getElementById('rateChart').getContext('2d');
   if(rateChartInstance) rateChartInstance.destroy();
@@ -1304,7 +1305,7 @@ function renderAll(){
     var el = document.getElementById('statLatestBmi'); if(!el) return;
     var b = latest ? bmiOf(latest.weight) : null;
     el.textContent = b !== null ? bmiLabel(b) : (latest ? '身長を設定してください' : '');
-    var v = document.getElementById('statBmi'); if(v) v.textContent = b !== null ? b.toFixed(1) : '-';
+    var v = document.getElementById('statBmi'); if(v){ v.textContent = b !== null ? b.toFixed(1) : '-'; v.style.color = b === null ? '' : (b < 18.5 ? '#2a78d6' : (b < 25 ? '#3fa66a' : (b < 30 ? '#e0a92e' : '#eb6834'))); }
   })();
   var last7 = records.slice(-7);
   var avg7 = last7.length ? (last7.reduce(function(s,r){return s+r.weight;},0) / last7.length) : null;
@@ -1402,6 +1403,13 @@ function renderAll(){
   var unit = isBmi ? '' : 'kg';
   var ptRadius = chartRecords.length > 60 ? 0 : 3;
   var fit = trendFit(weights);
+  var goalVal = null;
+  if(state.goalWeight){ goalVal = isBmi ? bmiOf(state.goalWeight) : state.goalWeight; if(goalVal !== null) goalVal = Number(goalVal.toFixed(2)); }
+  var rangeVals = weights.slice();
+  if(goalVal !== null) rangeVals.push(goalVal);
+  var rMin = Math.min.apply(null, rangeVals), rMax = Math.max.apply(null, rangeVals);
+  var pad = Math.max(isBmi ? 0.3 : 1, (rMax - rMin) * 0.12);
+  var yScale = { min: Math.floor((rMin - pad) * (isBmi?2:1)) / (isBmi?2:1), max: Math.ceil((rMax + pad) * (isBmi?2:1)) / (isBmi?2:1), ticks: { font: { size: 11 } } };
   var trendEl = document.getElementById('trendSlopeNote');
   if(!trendEl){
     trendEl = document.createElement('div');
@@ -1414,7 +1422,7 @@ function renderAll(){
     if(Math.abs(perWeek) < 0.005) perWeek = 0;
     var tc = perWeek < -0.02 ? 'var(--series-3)' : (perWeek > 0.02 ? 'var(--series-2)' : 'var(--text-secondary)');
     trendEl.style.display = 'block';
-    trendEl.innerHTML = '傾向線：<span style="color:' + tc + ';font-weight:700;">週あたり ' + (perWeek>0?'+':'') + perWeek.toFixed(2) + (isBmi ? '' : 'kg') + '</span>　(点線)';
+    trendEl.innerHTML = '傾向線：<span style="color:' + tc + ';font-weight:700;">週あたり ' + (perWeek>0?'+':'') + perWeek.toFixed(2) + (isBmi ? '' : 'kg') + '</span>　<span style="color:#e0832e;">▪▪▪ 傾向線</span>' + (goalVal !== null ? '　<span style="color:#3fa66a;">▪▪▪ 目標</span>' : '');
   } else { trendEl.style.display = 'none'; }
   if(chartInstance) chartInstance.destroy();
   chartInstance = new Chart(ctx, {
@@ -1442,6 +1450,17 @@ function renderAll(){
         pointHitRadius: 0,
         fill: false,
         tension: 0
+      }] : []).concat(goalVal !== null ? [{
+        label: '目標',
+        data: weights.map(function(){ return goalVal; }),
+        borderColor: '#3fa66a',
+        borderDash: [2,4],
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        pointHitRadius: 0,
+        fill: false,
+        tension: 0
       }] : [])
     },
     options: {
@@ -1453,7 +1472,8 @@ function renderAll(){
           callbacks: {
             title: function(items){ return items.length ? fullDates[items[0].dataIndex] : ''; },
             label: function(ctx){
-              if(ctx.datasetIndex === 1) return '傾向線：' + ctx.parsed.y.toFixed(isBmi?2:1) + unit;
+              if(ctx.dataset.label === '傾向線') return '傾向線：' + ctx.parsed.y.toFixed(isBmi?2:1) + unit;
+              if(ctx.dataset.label === '目標') return '目標：' + ctx.parsed.y.toFixed(isBmi?1:1) + unit;
               var idx = ctx.dataIndex;
               var diffText = '';
               if(idx > 0){
@@ -1467,7 +1487,7 @@ function renderAll(){
           }
         }
       },
-      scales: { y: { ticks: { font: { size: 11 } } }, x: { ticks: { font: { size: 10 } } } }
+      scales: { y: yScale, x: { ticks: { font: { size: 11 } } } }
     }
   });
 
