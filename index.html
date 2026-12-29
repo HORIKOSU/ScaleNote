@@ -107,6 +107,7 @@
     .tbar{width:44px;}
     .tbadge{padding:2px 6px; font-size:11px;}
   }
+  i.lg{display:inline-block; width:18px; height:0; vertical-align:middle; margin-right:4px;}
   .tbadge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap;}
   .tbar{height:4px; border-radius:2px; background:#eef1f8; margin-top:4px; width:64px; margin-left:auto; overflow:hidden;}
   .tbar > i{display:block; height:100%; border-radius:2px;}
@@ -1297,7 +1298,7 @@ var lastValuePlugin = {
     var ds = chart.data.datasets[0]; if(!ds || !ds.data.length) return;
     var meta = chart.getDatasetMeta(0), i = ds.data.length - 1, pt = meta.data[i];
     if(!pt) return;
-    var ctx = chart.ctx, txt = String(ds.data[i]);
+    var ctx = chart.ctx, txt = Number(ds.data[i]).toFixed(1);
     ctx.save();
     ctx.font = '700 12px -apple-system,sans-serif';
     var w = ctx.measureText(txt).width + 14, h = 22;
@@ -1521,7 +1522,7 @@ function renderAll(){
 
   var labels = chartRecords.map(function(r){ return r.date.slice(5); });
   var fullDates = chartRecords.map(function(r){ return r.date; });
-  var weights = chartRecords.map(function(r){ return r.weight; });
+  var weights = chartRecords.map(function(r){ return Number(r.weight.toFixed(2)); });
   var isBmi = (chartMode === 'bmi') && !!(state.profile && state.profile.height);
   if(isBmi) weights = weights.map(function(w){ return Number(bmiOf(w).toFixed(2)); });
   var unit = isBmi ? '' : 'kg';
@@ -1546,7 +1547,7 @@ function renderAll(){
     if(Math.abs(perWeek) < 0.005) perWeek = 0;
     var tc = perWeek < -0.02 ? 'var(--series-3)' : (perWeek > 0.02 ? 'var(--series-2)' : 'var(--text-secondary)');
     trendEl.style.display = 'block';
-    trendEl.innerHTML = '傾向線：<span style="color:' + tc + ';font-weight:700;">週あたり ' + (perWeek>0?'+':'') + perWeek.toFixed(2) + (isBmi ? '' : 'kg') + '</span>　<span style="color:#e0832e;">▪▪▪ 傾向線</span>' + (goalVal !== null ? '　<span style="color:#3fa66a;">▪▪▪ 目標</span>' : '');
+    trendEl.innerHTML = '傾向線：<span style="color:' + tc + ';font-weight:700;">週あたり ' + (perWeek>0?'+':'') + perWeek.toFixed(2) + (isBmi ? '' : 'kg') + '</span>　<span style="color:#e0832e;"><i class="lg" style="border-top:2px dashed #e0832e;"></i>傾向線</span>' + (goalVal !== null ? '　<span style="color:#3fa66a;"><i class="lg" style="border-top:2px dotted #3fa66a;"></i>目標</span>' : '');
   } else { trendEl.style.display = 'none'; }
   if(chartInstance) chartInstance.destroy();
   chartInstance = new Chart(ctx, {
